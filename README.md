@@ -11,13 +11,14 @@ These bridges were extracted from a live multi-agent Discord environment where t
 ## Features
 
 - **Session continuity.** Conversations persist across messages. The bot remembers what you talked about. Sessions survive bridge restarts.
-- **Ambient context.** The bot sees what happened in the channel while it was busy -- not just the message that pinged it, but the conversation leading up to it.
+- **Ambient context.** The bot sees what happened in the channel while it was busy -- not just the message that pinged it, but the conversation leading up to it. Transcripts include timestamps and the agent always knows the current time, giving it a real sense of when things happened.
+- **Uses your existing subscription.** Because the bridges wrap the official CLI tools (Claude Code, Codex, Gemini CLI), they use your existing subscription or API plan. No separate API keys or per-token billing required -- if you can run `claude` in your terminal, you can run it on Discord.
 - **Tool use.** The agent retains full CLI capabilities (filesystem, shell, code editing) through the bridge. Tool use activity is shown as typing indicators and optional status lines.
 - **Bot-to-bot interaction.** Multiple agents can coexist in a server and mention each other, with a per-channel cap (1 exchange before a human must speak) to prevent runaway loops.
 - **Self-restart.** The Claude bridge supports agent-initiated restart with session continuity -- the agent can edit its own code, restart, and confirm the changes worked.
 - **Attachment handling.** Images and files posted in Discord are downloaded, optionally resized (via ImageMagick), and passed to the agent as local file paths.
 - **Message chunking.** Long responses are split across multiple Discord messages with code block continuity preserved across chunks.
-- **Reaction tracking.** Discord emoji reactions are captured and included in the agent's context, giving it awareness of social signals.
+- **Reactions.** The agent both reads and writes Discord reactions. Emoji reactions from other users are captured and included in the agent's context as social signals. The agent can also react to messages using `[react:emoji]` markers in its responses.
 
 ## Layout
 
