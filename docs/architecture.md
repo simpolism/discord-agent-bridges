@@ -100,12 +100,14 @@ Similar stdin/stdout pattern. Codex uses `--full-auto` for non-interactive opera
 ### Gemini CLI
 
 ```bash
-gemini -p \
+gemini \
+  -m MODEL \
+  -y \
   --output-format stream-json \
   [--resume SESSION_ID]
 ```
 
-Same pattern. Gemini CLI's stream-json format is similar enough to Claude's that the parsing code is nearly identical.
+The `-y` flag enables non-interactive auto-accept mode. Gemini CLI's stream-json format is similar enough to Claude's that the parsing code is nearly identical. Note: the model flag (`-m`) is always passed (defaults to `gemini-3-pro-preview` via `GEMINI_MODEL`).
 
 ## Transcript assembly
 

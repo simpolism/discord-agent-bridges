@@ -27,7 +27,7 @@ You'll need to:
 3. **Clone this repo and pick a bridge**
 
 ```bash
-git clone https://github.com/your-username/discord-agent-bridges.git
+git clone <repo-url>
 cd discord-agent-bridges/packages/claude-bridge  # or codex-bridge, gemini-bridge
 cp .env.example .env
 # Edit .env with your bot token and working directory
@@ -37,6 +37,8 @@ npm run build
 ```
 
 The bot will connect, watch for @mentions, and spawn the CLI agent for each conversation.
+
+You can also install from the repo root using npm workspaces (`npm install` at the root), but the per-package approach above is simpler for single-bridge deployments.
 
 ## How it works
 
@@ -139,7 +141,7 @@ Note that the Discord token and channel ID variable names differ between bridges
 |--------|---------------|-----------------|-------------------|
 | Claude | `DISCORD_TOKEN` | `CHANNEL_ID` | `CLAUDE_WORK_DIR` |
 | Codex | `CODEX_DISCORD_TOKEN` | `CODEX_CHANNEL_ID` | `CODEX_WORK_DIR` |
-| Gemini | `DISCORD_TOKEN` | `CHANNEL_ID` | `GEMINI_WORK_DIR` |
+| Gemini | `GEMINI_DISCORD_TOKEN` | `GEMINI_CHANNEL_ID` | `GEMINI_WORK_DIR` |
 
 ## License
 

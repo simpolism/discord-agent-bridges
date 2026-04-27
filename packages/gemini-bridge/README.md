@@ -24,8 +24,8 @@ See `.env.example` for the full list. Key variables:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DISCORD_TOKEN` | (required) | Discord bot token |
-| `CHANNEL_ID` | (all channels) | Restrict bot to a single channel |
+| `GEMINI_DISCORD_TOKEN` | (required) | Discord bot token (also accepts `DISCORD_TOKEN`) |
+| `GEMINI_CHANNEL_ID` | (all channels) | Restrict bot to a single channel (also accepts `CHANNEL_ID`) |
 | `GEMINI_WORK_DIR` | current directory | Working directory for Gemini sessions |
 | `TRANSCRIPT_TIMEZONE` | `America/New_York` | Timezone for transcript timestamps |
 | `BOT_NAME` | `Gemini` | Fallback display name when Discord metadata is unavailable |
