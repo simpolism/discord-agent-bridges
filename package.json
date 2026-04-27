@@ -1,0 +1,10 @@
+{
+  "name": "discord-agent-bridges",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "check:deps": "./scripts/check-deps.sh"
+  }
+}

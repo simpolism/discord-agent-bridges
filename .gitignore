@@ -1,0 +1,11 @@
+node_modules/
+dist/
+logs/
+attachments/
+*.pid
+sessions.json
+channel-settings.json
+.env
+.env.*
+!.env.example
+*.log
