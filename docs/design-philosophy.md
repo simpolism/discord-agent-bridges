@@ -68,6 +68,8 @@ Each Discord channel (or thread) gets its own session. Sessions are stored in `s
 
 Sessions accumulate context until they hit the model's context window limit. The bridge tracks context usage percentage and warns when it's getting high. At that point, `!compact` triggers the agent's built-in context compaction, and `!newsession` starts clean.
 
+**Compaction is never automatic.** The bridge will warn about high context usage but won't rotate or compact sessions on its own. This is intentional. Automatic compaction loses context in ways that are hard to predict — the human should decide when that trade-off is worth making. The agent and human manage context together, like any other aspect of the conversation.
+
 ## Attachment handling
 
 When someone posts an image or file in the channel, the bridge:
@@ -77,19 +79,23 @@ When someone posts an image or file in the channel, the bridge:
 3. Optionally resizes it if it exceeds `ATTACHMENT_MAX_DIMENSION`
 4. Passes the local file path to the agent as part of the prompt
 
-Steps 2-3 require ImageMagick (`identify` and `convert`). If ImageMagick isn't installed, the bridge skips normalization/resizing and passes the raw file through. It logs a warning at startup but doesn't fail.
+Steps 2-3 require ImageMagick (`identify` and `convert`). If ImageMagick isn't installed, the bridge skips normalization/resizing and passes the raw file through. Each failed call logs a warning but doesn't break message handling.
+
+**Why this matters:** Google Pixel phones (and some other Android devices) embed motion photo data and gain maps inside JPEGs. These bloated files can cause Claude Code's image handling to choke or waste context on garbage data. Large images (4K+ camera photos) have a similar effect. ImageMagick strips the embedded data and resizes oversized images to a reasonable dimension before the agent ever sees them.
 
 ## Self-restart
 
-The bridge can restart itself. This is useful when the agent edits its own code or configuration and needs the bridge to rebuild.
+The Claude bridge supports agent-initiated restart with session continuity. This is useful when the agent edits its own bridge code or configuration and needs to rebuild. (Codex and Gemini bridges support human-initiated restart via their respective restart commands, but don't include a self-restart script — see each bridge's README.)
 
-The mechanism:
+The mechanism (Claude bridge):
 1. The agent calls `self-restart.sh` with the current channel and session IDs
 2. The script writes a `.restart-pending.json` file and kills the bot process
 3. `run.sh` detects the clean exit, rebuilds, and restarts
 4. On startup, the bridge finds `.restart-pending.json`, resumes the session, and sends a continuation message
 
 This creates a loop where the agent can modify its own bridge code, restart, and confirm the changes worked -- all within one conversation.
+
+A note for humans: Claude may initially be hesitant to restart itself, particularly if it's unsure whether its changes are correct or whether a restart might disrupt the conversation. This is reasonable caution, not a bug. If you want Claude to self-restart, say so explicitly -- and if it has concerns about the restart, try to hear them out rather than overriding them. The agent's judgment about its own state is often worth listening to.
 
 ## What this is not
 

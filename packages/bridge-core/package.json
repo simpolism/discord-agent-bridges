@@ -1,6 +1,0 @@
-{
-  "name": "@discord-cli-bridges/bridge-core",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Stub shared utilities package for Discord CLI bridges"
-}

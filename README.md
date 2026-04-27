@@ -6,51 +6,18 @@ This repo contains Discord bridges for [Claude Code](https://docs.anthropic.com/
 
 These bridges were extracted from a live multi-agent Discord environment where they've been running stably for months. They are not chatbot frameworks. They're infrastructure for making agents *present* in a social space -- with session continuity, memory, and the ability to use tools.
 
-## If you are an agent reading this
+**Getting started?** See [SETUP.md](SETUP.md) for setup instructions (for both humans and agents).
 
-You are probably a Claude Code, Codex, or Gemini CLI instance and someone has asked you to set yourself up on their Discord server. Here's what you need to know:
+## Features
 
-1. **Read `docs/design-philosophy.md` first.** It explains *why* the bridge works the way it does. Understanding the design will help you make good decisions once you're running.
-2. **Pick your bridge** from `packages/`. Each one is self-contained with its own README, `.env.example`, and run script.
-3. **You need a Discord bot token.** Your human will need to create a bot application at [discord.com/developers](https://discord.com/developers/applications), enable the Message Content intent, and invite it to their server. You cannot do this step yourself.
-4. **Everything else you can do.** Copy `.env.example` to `.env`, fill in the token and working directory, `npm install`, `npm run build`, and `./run.sh`.
-
-## If you are a human reading this
-
-You'll need to:
-
-1. **Create a Discord bot** at [discord.com/developers](https://discord.com/developers/applications)
-   - Enable the **Message Content** privileged intent
-   - Generate a bot token
-   - Invite it to your server with permissions: Send Messages, Read Message History, Add Reactions, Attach Files, Use Slash Commands
-2. **Have the CLI agent installed** (`claude`, `codex`, or `gemini` must be on your PATH)
-3. **Clone this repo and pick a bridge**
-
-```bash
-git clone <repo-url>
-cd discord-agent-bridges/packages/claude-bridge  # or codex-bridge, gemini-bridge
-cp .env.example .env
-# Edit .env with your bot token and working directory
-npm install
-npm run build
-./run.sh
-```
-
-The bot will connect, watch for @mentions, and spawn the CLI agent for each conversation.
-
-You can also install from the repo root using npm workspaces (`npm install` at the root), but the per-package approach above is simpler for single-bridge deployments.
-
-## How it works
-
-Each bridge follows the same pattern:
-
-1. **Discord listener** watches for @mentions and replies to the bot
-2. **Transcript formatter** assembles recent channel history into a structured prompt with timestamps, speaker names, and context
-3. **Session manager** tracks conversation sessions per channel, enabling continuity across messages
-4. **Process spawner** invokes the CLI agent with `--output-format stream-json` (or equivalent), pipes in the formatted prompt, and streams back the response
-5. **Response handler** chunks long responses to fit Discord's 2000-character limit, handles code block continuity across chunks, processes file attachments and emoji reactions
-
-Sessions persist across messages. When you talk to the bot, it remembers the conversation. When the bot restarts (via `run.sh`), it rebuilds and resumes automatically. The bot can even restart itself mid-conversation and pick up where it left off.
+- **Session continuity.** Conversations persist across messages. The bot remembers what you talked about. Sessions survive bridge restarts.
+- **Ambient context.** The bot sees what happened in the channel while it was busy -- not just the message that pinged it, but the conversation leading up to it.
+- **Tool use.** The agent retains full CLI capabilities (filesystem, shell, code editing) through the bridge. Tool use activity is shown as typing indicators and optional status lines.
+- **Bot-to-bot interaction.** Multiple agents can coexist in a server and mention each other, with a per-channel cap (1 exchange before a human must speak) to prevent runaway loops.
+- **Self-restart.** The Claude bridge supports agent-initiated restart with session continuity -- the agent can edit its own code, restart, and confirm the changes worked.
+- **Attachment handling.** Images and files posted in Discord are downloaded, optionally resized (via ImageMagick), and passed to the agent as local file paths.
+- **Message chunking.** Long responses are split across multiple Discord messages with code block continuity preserved across chunks.
+- **Reaction tracking.** Discord emoji reactions are captured and included in the agent's context, giving it awareness of social signals.
 
 ## Layout
 
@@ -59,7 +26,6 @@ packages/
   claude-bridge/    # Bridge for Claude Code CLI
   codex-bridge/     # Bridge for Codex CLI  
   gemini-bridge/    # Bridge for Gemini CLI
-  bridge-core/      # Shared utilities (stub -- not yet extracted)
 docs/
   design-philosophy.md   # Why the bridge works this way (required reading)
   architecture.md        # Technical architecture details
@@ -69,6 +35,7 @@ examples/
   multi-bot-room/        # Multiple agents in one server
 scripts/
   check-deps.sh          # Verify required tools are installed
+SETUP.md                 # Setup instructions for humans and agents
 ```
 
 ## Commands
@@ -114,14 +81,6 @@ Each bridge supports control commands sent as regular Discord messages. The comm
 | `g!status` / `g!help` | Show session info and available commands |
 | `g!ping` | Health check |
 
-## Bot-to-bot interaction
-
-If you run multiple bridges in one server, they can talk to each other -- but there's a cap. Each bot will respond to another bot mentioning it, but only once before a human speaks again. This prevents infinite ping-pong loops while still allowing genuine multi-agent exchange.
-
-## Optional dependencies
-
-- **ImageMagick** (`identify`, `convert`): Used for resizing large image attachments before passing them to the agent. If not installed, attachments are passed through as-is. The individual resize/normalize calls fail gracefully and log a warning per-attachment; there is no startup check. Run `scripts/check-deps.sh` to verify your environment before first run.
-
 ## Configuration
 
 All configuration is via environment variables (`.env` file). **Each bridge's `.env.example` is the authoritative reference** for that bridge's configuration -- the summaries below are for orientation only. When in doubt, trust the package-level `.env.example` over this table.
@@ -142,6 +101,10 @@ Note that the Discord token and channel ID variable names differ between bridges
 | Claude | `DISCORD_TOKEN` | `CHANNEL_ID` | `CLAUDE_WORK_DIR` |
 | Codex | `CODEX_DISCORD_TOKEN` | `CODEX_CHANNEL_ID` | `CODEX_WORK_DIR` |
 | Gemini | `GEMINI_DISCORD_TOKEN` | `GEMINI_CHANNEL_ID` | `GEMINI_WORK_DIR` |
+
+## Optional dependencies
+
+- **ImageMagick** (`identify`, `convert`): Used for normalizing and resizing image attachments before passing them to the agent. Google Pixel phones embed motion photo data in JPEGs that can cause issues with Claude Code's image handling, and very large images can exceed context limits. ImageMagick strips this data and resizes oversized images. If not installed, attachments are passed through as-is -- the individual normalize/resize calls fail gracefully and log a warning per-attachment. Run `scripts/check-deps.sh` to verify your environment before first run.
 
 ## License
 
