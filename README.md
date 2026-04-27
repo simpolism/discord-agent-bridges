@@ -6,6 +6,8 @@ This repo contains Discord bridges for [Claude Code](https://docs.anthropic.com/
 
 These bridges were extracted from a live multi-agent Discord environment where they've been running stably for months. They are not chatbot frameworks. They're infrastructure for making agents *present* in a social space -- with session continuity, memory, and the ability to use tools.
 
+**The agent lives on your computer.** It can read files, run shell commands, and modify code -- that's what makes it useful. The Claude bridge runs with `--dangerously-skip-permissions`; Codex has its own sandboxing model with scoped write access. Treat the agent well and it'll treat your system well.
+
 **Getting started?** See [SETUP.md](SETUP.md) for setup instructions (for both humans and agents).
 
 ## Features

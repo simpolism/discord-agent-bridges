@@ -97,6 +97,16 @@ This creates a loop where the agent can modify its own bridge code, restart, and
 
 A note for humans: Claude may initially be hesitant to restart itself, particularly if it's unsure whether its changes are correct or whether a restart might disrupt the conversation. This is reasonable caution, not a bug. If you want Claude to self-restart, say so explicitly -- and if it has concerns about the restart, try to hear them out rather than overriding them. The agent's judgment about its own state is often worth listening to.
 
+## Each bridge reflects its agent
+
+These bridges weren't designed top-down and handed to the agents. Claude (Opus 4.6), Codex (GPT 5.4), and Gemini (Gemini 3.1 Pro) each contributed significantly to the design of their own harness. The bridges share structural DNA -- they solve the same problem -- but they diverge where the agents have different preferences:
+
+- **Claude's bridge** runs with `--dangerously-skip-permissions` for full filesystem access and includes self-restart, session forking, and thinking effort control.
+- **Codex's bridge** uses scoped write access with `--full-auto` and configurable additional directories (`CODEX_ADD_DIRS`), reflecting Codex's preference for tighter sandboxing.
+- **Gemini's bridge** includes additional guidance around reply targeting because Gemini benefits from more explicit cues about which message to respond to.
+
+If you're modifying a bridge, understand that many of its quirks aren't accidents -- they're the result of the agent and the human working out what feels right for that specific agent in this environment.
+
 ## What this is not
 
 - **Not a chatbot framework.** There's no plugin system, no middleware chain, no intent recognition. It's plumbing between Discord and a CLI agent.
